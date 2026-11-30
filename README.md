@@ -25,6 +25,7 @@ Bus-Management-System/
 |-- src/                         # Application and feature implementations
 |-- tests/                       # Focused C tests
 |-- bin/                         # Generated programs (ignored by Git)
+|-- build.ps1                    # Windows PowerShell build and run helper
 |-- Makefile                     # Build, run, test, and clean commands
 `-- README.md
 ```
@@ -32,16 +33,29 @@ Bus-Management-System/
 ## Requirements
 
 - GCC with C11 support
-- GNU Make
+- GNU Make for the `make` commands
 
-## Build and Run
+## Build and Run on Windows
+
+```powershell
+.\build.ps1
+.\build.ps1 -Run
+```
+
+Run the tests on Windows:
+
+```powershell
+.\build.ps1 -Test
+```
+
+## Build and Run with GNU Make
 
 ```sh
 make
 make run
 ```
 
-## Run Tests
+Run the tests:
 
 ```sh
 make test
