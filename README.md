@@ -1,34 +1,54 @@
 # Bus Management System
 
-A C-based console application for managing buses, staff authentication, seat
-reservations, and seat cancellations.
+A small, modular C console application for managing buses and seat
+reservations.
 
-## Project Structure
+## Features
+
+- View buses and a 32-seat availability map.
+- Book and cancel seats with range and availability checks.
+- Add buses after staff login.
+- Friendly text and number prompts that handle invalid input.
+- Focused tests for bus capacity, bus selection, and reservations.
+
+Bus and reservation information is kept in memory and is cleared when the
+program exits. The staff accounts in `src/auth.c` are demonstration credentials;
+replace them with secure credential storage before using the application for
+real accounts.
+
+## Project Layout
 
 ```text
 Bus-Management-System/
-|-- .github/workflows/  # GitHub Actions build workflow
-|-- include/            # Public header files
-|-- src/                # C source files
-|-- bin/                # Compiled executable
-|-- Makefile            # Build commands
+|-- .github/workflows/build.yml  # Build and test on GitHub Actions
+|-- include/                     # Shared interfaces (header files)
+|-- src/                         # Application and feature implementations
+|-- tests/                       # Focused C tests
+|-- bin/                         # Generated programs (ignored by Git)
+|-- Makefile                     # Build, run, test, and clean commands
 `-- README.md
 ```
 
 ## Requirements
 
 - GCC with C11 support
-- POSIX threads (`pthread`)
+- GNU Make
 
 ## Build and Run
 
-```bash
+```sh
 make
 make run
 ```
 
-Or compile directly:
+## Run Tests
 
-```bash
-gcc -std=c11 -Wall -Wextra -Iinclude src/main.c src/auth.c src/bus.c src/reservation.c -lpthread -o bin/bus_system
+```sh
+make test
+```
+
+## Clean Generated Files
+
+```sh
+make clean
 ```

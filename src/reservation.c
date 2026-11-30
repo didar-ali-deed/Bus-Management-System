@@ -1,31 +1,57 @@
 #include "reservation.h"
-#include "bus.h"
+
 #include <stdio.h>
 #include <string.h>
-#include <pthread.h>
 
-pthread_mutex_t mutex;
-
-void book_seat(int busIndex, int seatNumber, const char *name) {
-    pthread_mutex_lock(&mutex);
-    int row = (seatNumber - 1) / 4, col = (seatNumber - 1) % 4;
-    if (strcmp(buses[busIndex].seat[row][col], "Empty") != 0) {
-        printf("Seat %d already reserved!\n", seatNumber);
-    } else {
-        strcpy(buses[busIndex].seat[row][col], name);
-        printf("Seat %d reserved for %s.\n", seatNumber, name);
+bool reserve_seat(BusManager *manager, int bus_number, int seat_number,
+                  const char *passenger_name) {
+    const Bus *selected_bus = bus_get(manager, bus_number);
+    if (selected_bus == NULL || seat_number < 1 ||
+        seat_number > SEATS_PER_BUS || passenger_name == NULL ||
+        passenger_name[0] == '\0' ||
+        strlen(passenger_name) >= BUS_TEXT_LENGTH) {
+        return false;
     }
-    pthread_mutex_unlock(&mutex);
+
+    Bus *bus = &manager->buses[bus_number - 1];
+    char *seat_owner = bus->seat_owners[seat_number - 1];
+    if (seat_owner[0] != '\0') {
+        return false;
+    }
+
+    strcpy(seat_owner, passenger_name);
+    return true;
 }
 
-void cancel_seat(int busIndex, int seatNumber) {
-    pthread_mutex_lock(&mutex);
-    int row = (seatNumber - 1) / 4, col = (seatNumber - 1) % 4;
-    if (strcmp(buses[busIndex].seat[row][col], "Empty") == 0) {
-        printf("Seat %d is already empty!\n", seatNumber);
-    } else {
-        strcpy(buses[busIndex].seat[row][col], "Empty");
-        printf("Seat %d reservation canceled.\n", seatNumber);
+bool cancel_reservation(BusManager *manager, int bus_number, int seat_number) {
+    const Bus *selected_bus = bus_get(manager, bus_number);
+    if (selected_bus == NULL || seat_number < 1 ||
+        seat_number > SEATS_PER_BUS) {
+        return false;
     }
-    pthread_mutex_unlock(&mutex);
+
+    char *seat_owner = manager->buses[bus_number - 1].seat_owners[seat_number - 1];
+    if (seat_owner[0] == '\0') {
+        return false;
+    }
+
+    seat_owner[0] = '\0';
+    return true;
+}
+
+void show_seats(const Bus *bus) {
+    if (bus == NULL) {
+        puts("That bus number is not available.");
+        return;
+    }
+
+    printf("\nSeat map for bus %s (X = reserved, O = available):\n",
+           bus->number);
+    for (int seat = 1; seat <= SEATS_PER_BUS; seat++) {
+        printf("%2d:%c  ", seat,
+               bus->seat_owners[seat - 1][0] == '\0' ? 'O' : 'X');
+        if (seat % 4 == 0) {
+            putchar('\n');
+        }
+    }
 }

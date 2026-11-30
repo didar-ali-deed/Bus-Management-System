@@ -1,34 +1,44 @@
 #include "bus.h"
+
 #include <stdio.h>
 #include <string.h>
 
-struct Bus buses[MAX_BUSES];
-int busCount = 0;
-
-void install_bus() {
-    if (busCount >= MAX_BUSES) {
-        printf("Max buses reached!\n");
-        return;
-    }
-    struct Bus *b = &buses[busCount++];
-    printf("Enter bus no: "); scanf("%s", b->busn);
-    printf("Driver: "); scanf("%s", b->driver);
-    printf("Arrival: "); scanf("%s", b->arrival);
-    printf("Departure: "); scanf("%s", b->depart);
-    printf("From: "); scanf("%s", b->from);
-    printf("To: "); scanf("%s", b->to);
-    for (int i = 0; i < 8; i++) for (int j = 0; j < 4; j++) strcpy(b->seat[i][j], "Empty");
-    printf("Bus installed successfully!\n");
+void bus_manager_init(BusManager *manager) {
+    memset(manager, 0, sizeof(*manager));
 }
 
-void show_buses() {
-    if (busCount == 0) {
-        printf("No buses available!\n");
+bool bus_add(BusManager *manager, const Bus *bus) {
+    if (manager->count >= MAX_BUSES) {
+        return false;
+    }
+
+    manager->buses[manager->count] = *bus;
+    memset(manager->buses[manager->count].seat_owners, 0,
+           sizeof(manager->buses[manager->count].seat_owners));
+    manager->count++;
+    return true;
+}
+
+const Bus *bus_get(const BusManager *manager, int bus_number) {
+    if (bus_number < 1 || (size_t)bus_number > manager->count) {
+        return NULL;
+    }
+
+    return &manager->buses[bus_number - 1];
+}
+
+void bus_list(const BusManager *manager) {
+    if (manager->count == 0) {
+        puts("No buses have been added yet.");
         return;
     }
-    for (int i = 0; i < busCount; i++) {
-        struct Bus *b = &buses[i];
-        printf("Bus %s: Driver %s, From %s to %s, Arrival %s, Departure %s\n",
-               b->busn, b->driver, b->from, b->to, b->arrival, b->depart);
+
+    puts("\nAvailable buses:");
+    for (size_t i = 0; i < manager->count; i++) {
+        const Bus *bus = &manager->buses[i];
+        printf("%zu. Bus %s | %s to %s | Driver: %s"
+               " | Arrival: %s | Departure: %s\n",
+               i + 1, bus->number, bus->origin, bus->destination,
+               bus->driver, bus->arrival, bus->departure);
     }
 }

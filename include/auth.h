@@ -1,6 +1,8 @@
 #ifndef AUTH_H
 #define AUTH_H
 
-int check_authorization();
+#include <stdbool.h>
 
-#endif // AUTH_H
+bool check_authorization(void);
+
+#endif

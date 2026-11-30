@@ -1,11 +1,13 @@
 #ifndef RESERVATION_H
 #define RESERVATION_H
 
-#include <pthread.h>
+#include <stdbool.h>
 
-extern pthread_mutex_t mutex;
+#include "bus.h"
 
-void book_seat(int busIndex, int seatNumber, const char *name);
-void cancel_seat(int busIndex, int seatNumber);
+bool reserve_seat(BusManager *manager, int bus_number, int seat_number,
+                  const char *passenger_name);
+bool cancel_reservation(BusManager *manager, int bus_number, int seat_number);
+void show_seats(const Bus *bus);
 
-#endif // RESERVATION_H
+#endif
