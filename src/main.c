@@ -2,6 +2,7 @@
 #include "bus.h"
 #include "reservation.h"
 #include <pthread.h>
+#include <stdio.h>
 
 int main() {
     pthread_mutex_init(&mutex, NULL);
